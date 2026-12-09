@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paiement Sécurisé - Réservation</title>
+  <style>
+    :root {
+      --bg-page: #f2f4f7;
+      --bg-card: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+      --accent-orange: #f48c52;
+      --accent-orange-hover: #e57a3f;
+      --accent-green: #2c6e58;
+      --accent-green-light: #e8f3ef;
+      --badge-bg: #fff5ed;
+      --badge-text: #b45309;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0 22px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 26px;
+      font-weight: 800;
+      color: #2d3142;
+      letter-spacing: -0.5px;
+    }
+
+    .mango-icon {
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      border-radius: 50% 50% 50% 10%;
+      display: inline-block;
+      position: relative;
+    }
+
+    .mango-icon::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      right: 3px;
+      width: 8px;
+      height: 5px;
+      background: #22c55e;
+      border-radius: 50%;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .brand-sub strong {
+      color: var(--accent-green);
+      letter-spacing: 0.4px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn-track-top {
+      background: #ffffff;
+      border: 1.5px solid var(--accent-green);
+      color: var(--accent-green);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-track-top:hover {
+      background: var(--accent-green-light);
+    }
+
+    .step-indicator {
+      text-align: right;
+    }
+
+    .step-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+
+    .step-dot.active {
+      background: var(--accent-green);
+      box-shadow: 0 0 0 3px rgba(44, 110, 88, 0.2);
+    }
+
+    .step-line {
+      width: 28px;
+      height: 2px;
+      background: #cbd5e1;
+    }
+
+    .step-line.active {
+      background: var(--accent-green);
+    }
+
+    /* CATEGORY SELECTOR BAR */
+    .category-card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 18px 24px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      margin-bottom: 22px;
+    }
+
+    .category-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .category-title strong {
+      display: block;
+      font-size: 15px;
+      color: var(--text-main);
+    }
+
+    .category-title span {
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cat-btn {
+      background: #f9fafb;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .cat-btn:hover {
+      border-color: #9ca3af;
+      background: #f3f4f6;
+    }
+
+    .cat-btn.active {
+      background: var(--accent-green-light);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .category-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .selected-badge {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .adapted-note {
+      color: var(--text-muted);
+    }
+
+    /* MAIN GRID */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .panel h2 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: #111827;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 7px;
+      color: #374151;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text-main);
+      background-color: #f9fafb;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-green);
+      background-color: #ffffff;
+    }
+
+    .sub-hint {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: #f3f4f6;
+      padding: 3px 9px;
+      border-radius: 5px;
+    }
+
+    .amount-input-wrap {
+      position: relative;
+    }
+
+    .amount-input-wrap input {
+      font-weight: 700;
+      font-size: 16px;
+      padding-right: 35px;
+    }
+
+    .amount-currency {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .escrow-caption {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* RIGHT PANEL SUMMARY */
+    .summary-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .summary-header strong {
+      color: #2d3142;
+      font-size: 16px;
+    }
+
+    .summary-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .summary-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .summary-row span:last-child {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .summary-row.total-row {
+      font-size: 16px;
+      margin-top: 4px;
+    }
+
+    .summary-row.total-row span:first-child {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .summary-row.total-row span:last-child {
+      font-weight: 800;
+      color: #111827;
+    }
+
+    /* PAYMENT METHODS */
+    .payment-methods {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 480px) {
+      .payment-methods {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pm-card {
+      border: 1.5px solid var(--border-color);
+      border-radius: 9px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      background: #ffffff;
+      transition: all 0.2s;
+    }
+
+    .pm-card:hover {
+      border-color: #9ca3af;
+    }
+
+    .pm-card.active {
+      border-color: var(--accent-green);
+      background: #f4fbf8;
+    }
+
+    .pm-icon {
+      font-size: 18px;
+    }
+
+    .pm-text strong {
+      display: block;
+      font-size: 12.5px;
+      line-height: 1.2;
+    }
+
+    .pm-text small {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    /* CTA BUTTON */
+    .btn-pay {
+      width: 100%;
+      background: linear-gradient(180deg, #f69b66 0%, #ef7f42 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 15px 20px;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(239, 127, 66, 0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-pay:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(239, 127, 66, 0.4);
+    }
+
+    /* PROTECTION BOX */
+    .protection-box {
+      margin-top: 18px;
+      background: #fff9f5;
+      border: 1px solid #fde3d2;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .protection-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .protection-list {
+      list-style: none;
+      font-size: 12.2px;
+      color: #4b5563;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .protection-list li::before {
+      content: "• ";
+      color: var(--accent-orange);
+      font-weight: bold;
+    }
+
+    /* FOOTER BADGES */
+    footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 22px;
+      font-size: 12.5px;
+      color: #4b5563;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .card-badges {
+      display: flex;
+      gap: 6px;
+    }
+
+    .card-badge {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .badge-visa { background: #1a1f71; }
+    .badge-mc { background: #eb001b; }
+    .badge-cb { background: #007a3d; }
+
+    /* MODAL RIB + UPLOAD + TRACKING */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.65);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      animation: fadeInScale 0.2s ease-out;
+    }
+
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: #f3f4f6;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      color: #4b5563;
+    }
+
+    .modal-header {
+      margin-bottom: 18px;
+    }
+
+    .modal-header h3 {
+      font-size: 19px;
+      color: #111827;
+    }
+
+    .modal-header p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .rib-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .rib-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      gap: 10px;
+    }
+
+    .rib-row:last-child {
+      border-bottom: none;
+    }
+
+    .rib-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .rib-value {
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-copy {
+      background: #e2e8f0;
+      border: none;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #1e293b;
+      font-family: inherit;
+    }
+
+    .btn-copy:hover {
+      background: #cbd5e1;
+    }
+
+    .upload-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      background: #f9fafb;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 14px;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--accent-green);
+      background: #f4fbf8;
+    }
+
+    .upload-zone input[type="file"] {
+      display: none;
+    }
+
+    .file-preview {
+      margin-top: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent-green);
+      display: none;
+    }
+
+    .error-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-submit-proof {
+      width: 100%;
+      background: var(--accent-green);
+      color: white;
+      border: none;
+      border-radius: 9px;
+      padding: 14px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, background 0.2s;
+    }
+
+    .btn-submit-proof:hover {
+      background: #235846;
+    }
+
+    .btn-submit-proof:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* TRACKING SCREEN INSIDE MODAL */
+    .tracking-view {
+      display: none;
+      text-align: center;
+    }
+
+    .lookup-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .lookup-bar input {
+      flex: 1;
+      text-transform: uppercase;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+    }
+
+    .btn-lookup {
+      background: #1f2937;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-lookup:hover {
+      background: #111827;
+    }
+
+    .lookup-msg {
+      font-size: 12.5px;
+      color: #b91c1c;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .status-pill {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin: 10px 0 16px;
+    }
+
+    .dossier-meta {
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #334155;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .timeline {
+      text-align: left;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 18px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .tl-step {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .tl-step:last-child {
+      margin-bottom: 0;
+    }
+
+    .tl-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .tl-done { background: #22c55e; color: white; }
+    .tl-current { background: #f59e0b; color: white; }
+    .tl-pending { background: #e2e8f0; color: #64748b; }
+
+    .tl-content strong {
+      display: block;
+      font-size: 13.5px;
+    }
+
+    .tl-content span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">
+        <span class="mango-icon"></span>
+        <span>mangopay</span>
+      </div>
+      <div class="brand-sub">
+        🔒 <strong>PAIEMENT SÉCURISÉ</strong> • Plateforme certifiée et réglementée
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button type="button" class="btn-track-top" id="openTrackingOnlyBtn">
+        🔎 Suivre mon paiement
+      </button>
+
+      <div class="step-indicator">
+        <div class="step-label" id="headerStepLabel">Étape : Paiement sécurisé</div>
+        <div class="stepper">
+          <span class="step-dot active"></span>
+          <span class="step-line active"></span>
+          <span class="step-dot active"></span>
+          <span class="step-line"></span>
+          <span class="step-dot"></span>
+          <span class="step-line"></span>
+          <span class="step-dot"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CATEGORY BAR -->
+  <section class="category-card">
+    <div class="category-top">
+      <div class="category-title">
+        <strong>Type de réservation :</strong>
+        <span>Sélectionnez le type de bien ou service</span>
+      </div>
+
+      <div class="category-pills" id="categoryPills">
+        <button type="button" class="cat-btn" data-cat="animaux">🐾 Animaux / Pension</button>
+        <button type="button" class="cat-btn" data-cat="instruments">🎸 Instruments</button>
+        <button type="button" class="cat-btn active" data-cat="immobilier">🏢 Immobilier / Logement</button>
+        <button type="button" class="cat-btn" data-cat="vehicule">🚗 Véhicule</button>
+        <button type="button" class="cat-btn" data-cat="evenement">🎟️ Événement / Place</button>
+      </div>
+    </div>
+
+    <div class="category-bottom">
+      <div class="selected-badge" id="selectedBadge">
+        Sélectionné : Immobilier & Logement (Appartement "Le Panoramique")
+      </div>
+      <div class="adapted-note">Adapté à tous vos besoins de réservation</div>
+    </div>
+  </section>
+
+  <!-- MAIN 2-COLUMN CONTENT -->
+  <main class="main-grid">
+    <!-- LEFT PANEL -->
+    <section class="panel">
+      <h2>Détails de votre réservation</h2>
+
+      <div class="form-group">
+        <label for="catSelect">📂 Catégorie de réservation</label>
+        <select id="catSelect" class="form-control">
+          <option value="immobilier" selected>🏢 Immobilier (Appartement, location, séjour)</option>
+          <option value="animaux">🐾 Animaux (Garde, pension, adoption)</option>
+          <option value="instruments">🎸 Instruments (Location matériel, studio, guitare)</option>
+          <option value="vehicule">🚗 Véhicule (Location voiture, utilitaire, moto)</option>
+          <option value="evenement">🎟️ Événement (Billetterie, place VIP, privatisation)</option>
+        </select>
+        <span class="sub-hint">Véhicule, Instrument, Événement, Animal...</span>
+      </div>
+
+      <div class="form-group">
+        <label for="objectInput">📦 Objet / Produit réservé</label>
+        <input type="text" id="objectInput" class="form-control" value="Réservation Appartement T2 - Séjour du 12 au 19 Juillet (7 nuits)" />
+      </div>
+
+      <div class="form-group">
+        <label for="motifInput">📝 Motif du paiement</label>
+        <input type="text" id="motifInput" class="form-control" value="Acompte de réservation & caution sécurisée (Annonce #IMMO-4892)" />
+      </div>
+
+      <div class="form-group">
+        <label for="amountInput">💰 MONTANT À RÉGLER</label>
+        <div class="amount-input-wrap">
+          <input type="text" id="amountInput" class="form-control" value="450,00" />
+          <span class="amount-currency">€</span>
+        </div>
+        <div class="escrow-caption">Acompte sécurisé - Conservé sur compte séquestre Mangopay</div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL -->
+    <section class="panel">
+      <h2>Paiement 100% Sécurisé via Mangopay</h2>
+
+      <div class="summary-header">
+        <span>🔒 <strong>mangopay</strong></span>
+        <span>|</span>
+        <span>Système de paiement sécurisé</span>
+      </div>
+
+      <div class="summary-rows">
+        <div class="summary-row">
+          <span>Catégorie :</span>
+          <span id="sumCat">Location Immobilière</span>
+        </div>
+        <div class="summary-row">
+          <span>Objet :</span>
+          <span id="sumObj">Appartement "Le Panoramique"</span>
+        </div>
+        <div class="summary-row total-row">
+          <span>Total :</span>
+          <span id="sumTotal">450,00 €</span>
+        </div>
+      </div>
+
+      <div class="payment-methods" id="paymentMethods">
+        <div class="pm-card" data-method="card">
+          <span class="pm-icon">💳</span>
+          <div class="pm-text">
+            <strong>Carte Bancaire</strong>
+            <small>(Visa, Mastercard, CB)</small>
+          </div>
+        </div>
+
+        <div class="pm-card active" data-method="virement">
+          <span class="pm-icon">🏛️</span>
+          <div class="pm-text">
+            <strong>Virement Bancaire</strong>
+            <small>RIB Séquestre direct</small>
+          </div>
+        </div>
+
+        <div class="pm-card" data-method="wallet">
+          <span class="pm-icon">📱</span>
+          <div class="pm-text">
+            <strong>Apple Pay / Google Pay</strong>
+            <small>Paiement mobile</small>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-pay" id="openPayModalBtn">
+        🔒 CONFIRMER ET PAYER EN TOUTE SÉCURITÉ — <span id="btnAmount">450,00 €</span>
+      </button>
+
+      <div class="protection-box">
+        <div class="protection-title">🛡️ Votre paiement est protégé :</div>
+        <ul class="protection-list">
+          <li>Fonds sécurisés sur compte séquestre Mangopay jusqu'à validation</li>
+          <li>Authentification 3D Secure 2.0 obligatoire par votre banque</li>
+          <li>Cryptage SSL/TLS de bout en bout et conformité PCI-DSS</li>
+          <li>Idéal pour : Logements, Véhicules, Instruments, Événements, Animaux & Services</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="trust-item">🛡️ 3D Secure Verified</div>
+    <div class="trust-item">📄 PCI-DSS Compliant</div>
+    <div class="trust-item">✅ Séquestre Garanti</div>
+    <div class="card-badges">
+      <span class="card-badge badge-visa">VISA</span>
+      <span class="card-badge badge-mc">MC</span>
+      <span class="card-badge badge-cb">CB</span>
+    </div>
+    <div class="trust-item">🏛️ Agréé ACPR / Banque de France</div>
+  </footer>
+</div>
+
+<!-- MODAL RIB + JUSTIFICATIF FORMINIT + SUIVI PAR RÉFÉRENCE -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal-box">
+    <button type="button" class="modal-close" id="closeModalBtn">&times;</button>
+
+    <!-- ÉTAPE 1 : AFFICHAGE RIB + UPLOAD PREUVE -->
+    <div id="ribStepView">
+      <div class="modal-header">
+        <h3>🏛️ Coordonnées Bancaires (RIB Séquestre)</h3>
+        <p>Effectuez le virement du montant exact puis joignez votre capture d'écran pour activer le suivi.</p>
+      </div>
+
+      <div class="rib-card">
+        <div class="rib-row">
+          <span class="rib-label">Titulaire du compte</span>
+          <span class="rib-value">MANGOPAY SA - COMPTE SEQUESTRE</span>
+        </div>
+        <div class="rib-row">
+          <span class="rib-label">IBAN</span>
+          <span class="rib-value">
+            <span id="ibanText">FR76 3000 6000 0112 3456 7890 189</span>
+            <button type="button" class="btn-copy" onclick="copyText('ibanText', this)">Copier</button>
+          </span>
+        </div>
+        <div class="rib-row">
+          <span class="rib-label">BIC / SWIFT</span>
+          <span class="rib-value">
+            <span id="bicText">AGRIFRPPXXX</span>
+            <button type="button" class="btn-copy" onclick="copyText('bicText', this)">Copier</button>
+          </span>
+        </div>
+        <div class="rib-row">
+          <span class="rib-label">Montant à virer</span>
+          <span class="rib-value" style="color: #2c6e58; font-size: 15px;" id="modalAmountDisplay">450,00 €</span>
+        </div>
+        <div class="rib-row">
+          <span class="rib-label">Référence obligatoire</span>
+          <span class="rib-value">
+            <span id="orderRefText">RES-84920</span>
+            <button type="button" class="btn-copy" onclick="copyText('orderRefText', this)">Copier</button>
+          </span>
+        </div>
+      </div>
+
+      <form id="proofForm" action="https://forminit.com/f/sgjgpd7hcfr" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="reference_commande" id="hiddenRef" value="RES-84920" />
+        <input type="hidden" name="categorie" id="hiddenCategory" value="Location Immobilière" />
+        <input type="hidden" name="objet_reserve" id="hiddenObject" value="" />
+        <input type="hidden" name="motif_paiement" id="hiddenMotif" value="" />
+        <input type="hidden" name="montant" id="hiddenAmount" value="450,00 €" />
+
+        <div class="form-group">
+          <label for="clientEmail">Votre adresse e-mail (pour le suivi en ligne)</label>
+          <input type="email" name="email" id="clientEmail" class="form-control" placeholder="exemple@domaine.fr" required />
+        </div>
+
+        <div class="form-group">
+          <label>Capture d'écran ou reçu PDF du virement</label>
+          <label class="upload-zone" for="proofFileInput">
+            <div>📎 <strong>Cliquez ici pour sélectionner votre capture de paiement</strong></div>
+            <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">Formats acceptés : JPG, PNG, PDF (Max 10 Mo)</div>
+            <input type="file" name="capture_paiement" id="proofFileInput" accept="image/*,.pdf" required />
+            <div class="file-preview" id="filePreviewName"></div>
+          </label>
+        </div>
+
+        <div class="error-banner" id="formErrorBanner"></div>
+
+        <button type="submit" class="btn-submit-proof" id="submitProofBtn">
+          ✅ TRANSMETTRE LA CAPTURE ET SUIVRE MON PAIEMENT
+        </button>
+      </form>
+    </div>
+
+    <!-- ÉTAPE 2 : SUIVI DU PAIEMENT AVEC BARRE DE RECHERCHE -->
+    <div id="trackingStepView" class="tracking-view">
+      <div style="font-size: 36px;">⏳</div>
+      <h3>Suivi de paiement</h3>
+      <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px;">
+        Saisissez votre référence (ex. <strong>RES-84920</strong>) pour consulter l'état de votre justificatif.
+      </p>
+
+      <div class="lookup-bar">
+        <input type="text" id="lookupRefInput" class="form-control" placeholder="Ex: RES-84920" />
+        <button type="button" class="btn-lookup" id="lookupRefBtn">Rechercher</button>
+      </div>
+      <div class="lookup-msg" id="lookupErrorMsg"></div>
+
+      <div id="trackingResultBox" style="display: none;">
+        <div class="status-pill">Statut : En cours de vérification bancaire</div>
+
+        <div class="dossier-meta">
+          <div><strong>Référence :</strong> <span id="trackRefDisplay"></span></div>
+          <div><strong>Objet :</strong> <span id="trackObjectDisplay"></span></div>
+          <div><strong>Montant :</strong> <span id="trackAmountDisplay"></span></div>
+          <div><strong>Date d'envoi :</strong> <span id="trackDateDisplay"></span></div>
+        </div>
+
+        <div class="timeline">
+          <div class="tl-step">
+            <div class="tl-dot tl-done">✓</div>
+            <div class="tl-content">
+              <strong>Réservation enregistrée</strong>
+              <span>RIB généré et fonds bloqués en attente</span>
+            </div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-dot tl-done">✓</div>
+            <div class="tl-content">
+              <strong>Capture de paiement reçue</strong>
+              <span id="uploadedFileLabel">Justificatif joint au dossier</span>
+            </div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-dot tl-current">3</div>
+            <div class="tl-content">
+              <strong>Contrôle et rapprochement bancaire</strong>
+              <span>Validation sous 2h à 24h ouvrées</span>
+            </div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-dot tl-pending">4</div>
+            <div class="tl-content">
+              <strong>Confirmation définitive envoyée</strong>
+              <span>Notification par e-mail à <span id="trackEmailDisplay"></span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-submit-proof" onclick="closeModal()">
+        Fermer et revenir à la page
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const presets = {
+    immobilier: {
+      badge: 'Sélectionné : Immobilier & Logement (Appartement "Le Panoramique")',
+      sumCat: 'Location Immobilière',
+      sumObj: 'Appartement "Le Panoramique"',
+      object: 'Réservation Appartement T2 - Séjour du 12 au 19 Juillet (7 nuits)',
+      motif: 'Acompte de réservation & caution sécurisée (Annonce #IMMO-4892)',
+      amount: '450,00'
+    },
+    animaux: {
+      badge: 'Sélectionné : Animaux & Pension (Garde privée certifiée)',
+      sumCat: 'Pension & Garde Animaux',
+      sumObj: 'Séjour Pension Canine (5 jours)',
+      object: 'Garde et pension complète - Du 10 au 15 Août',
+      motif: 'Acompte réservation pension animale (Dossier #ANIM-2041)',
+      amount: '160,00'
+    },
+    instruments: {
+      badge: 'Sélectionné : Instruments & Matériel Audio',
+      sumCat: 'Location Instrument',
+      sumObj: 'Piano numérique / Guitare Studio',
+      object: 'Location matériel musique + housse de transport (Week-end)',
+      motif: 'Réservation & dépôt de garantie (Annonce #INST-7734)',
+      amount: '120,00'
+    },
+    vehicule: {
+      badge: 'Sélectionné : Véhicule & Mobilité',
+      sumCat: 'Location Véhicule',
+      sumObj: 'Citadine Hybride Boîte Auto',
+      object: 'Location véhicule 3 jours - Kilométrage illimité',
+      motif: 'Acompte de réservation véhicule (Annonce #AUTO-9120)',
+      amount: '240,00'
+    },
+    evenement: {
+      badge: 'Sélectionné : Événement & Billetterie',
+      sumCat: 'Billetterie Événement',
+      sumObj: '2x Pass VIP Accès Privé',
+      object: 'Réservation places événementielles - Tribune Centrale',
+      motif: 'Règlement billetterie sécurisée (Réf #EVEN-5518)',
+      amount: '190,00'
+    }
+  };
+
+  const catButtons = document.querySelectorAll('.cat-btn');
+  const catSelect = document.getElementById('catSelect');
+  const objectInput = document.getElementById('objectInput');
+  const motifInput = document.getElementById('motifInput');
+  const amountInput = document.getElementById('amountInput');
+
+  const selectedBadge = document.getElementById('selectedBadge');
+  const sumCat = document.getElementById('sumCat');
+  const sumObj = document.getElementById('sumObj');
+  const sumTotal = document.getElementById('sumTotal');
+  const btnAmount = document.getElementById('btnAmount');
+
+  function applyCategory(catKey) {
+    const data = presets[catKey];
+    if (!data) return;
+
+    catButtons.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.cat === catKey);
+    });
+    catSelect.value = catKey;
+
+    selectedBadge.textContent = data.badge;
+    sumCat.textContent = data.sumCat;
+    sumObj.textContent = data.sumObj;
+    objectInput.value = data.object;
+    motifInput.value = data.motif;
+    amountInput.value = data.amount;
+    updateAmounts();
+  }
+
+  function updateAmounts() {
+    const val = amountInput.value.trim() || '0,00';
+    sumTotal.textContent = val + ' €';
+    btnAmount.textContent = val + ' €';
+    document.getElementById('modalAmountDisplay').textContent = val + ' €';
+  }
+
+  catButtons.forEach(btn => {
+    btn.addEventListener('click', () => applyCategory(btn.dataset.cat));
+  });
+
+  catSelect.addEventListener('change', (e) => applyCategory(e.target.value));
+  amountInput.addEventListener('input', updateAmounts);
+  objectInput.addEventListener('input', () => {
+    sumObj.textContent = objectInput.value || 'Réservation';
+  });
+
+  document.querySelectorAll('.pm-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.pm-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+    });
+  });
+
+  // Stockage local des dossiers pour le suivi par référence
+  const STORAGE_KEY = 'mangopay_dossiers_suivi_v1';
+
+  function getDossiers() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  function saveDossier(ref, payload) {
+    const all = getDossiers();
+    all[ref.toUpperCase()] = payload;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  }
+
+  function renderDossier(ref) {
+    const cleanRef = (ref || '').trim().toUpperCase();
+    const all = getDossiers();
+    const dossier = all[cleanRef];
+    const msgEl = document.getElementById('lookupErrorMsg');
+    const resBox = document.getElementById('trackingResultBox');
+
+    if (!dossier) {
+      msgEl.textContent = "Aucun dossier trouvé pour la référence \"" + cleanRef + "\" sur cet appareil.";
+      msgEl.style.display = 'block';
+      resBox.style.display = 'none';
+      return;
+    }
+
+    msgEl.style.display = 'none';
+    resBox.style.display = 'block';
+    document.getElementById('trackRefDisplay').textContent = dossier.ref;
+    document.getElementById('trackObjectDisplay').textContent = dossier.object;
+    document.getElementById('trackAmountDisplay').textContent = dossier.amount;
+    document.getElementById('trackDateDisplay').textContent = dossier.date;
+    document.getElementById('uploadedFileLabel').textContent = 'Fichier joint : ' + dossier.fileName;
+    document.getElementById('trackEmailDisplay').textContent = dossier.email;
+  }
+
+  // Modal logic
+  const modal = document.getElementById('paymentModal');
+  const ribStepView = document.getElementById('ribStepView');
+  const trackingStepView = document.getElementById('trackingStepView');
+
+  function generateReference() {
+    const randomNum = Math.floor(10000 + Math.random() * 90000);
+    return 'RES-' + randomNum;
+  }
+
+  document.getElementById('openPayModalBtn').addEventListener('click', () => {
+    const ref = generateReference();
+    const formattedAmount = (amountInput.value.trim() || '0,00') + ' €';
+
+    document.getElementById('orderRefText').textContent = ref;
+    document.getElementById('hiddenRef').value = ref;
+    document.getElementById('hiddenCategory').value = sumCat.textContent;
+    document.getElementById('hiddenObject').value = objectInput.value;
+    document.getElementById('hiddenMotif').value = motifInput.value;
+    document.getElementById('hiddenAmount').value = formattedAmount;
+
+    updateAmounts();
+    document.getElementById('formErrorBanner').style.display = 'none';
+    ribStepView.style.display = 'block';
+    trackingStepView.style.display = 'none';
+    modal.classList.add('open');
+  });
+
+  document.getElementById('openTrackingOnlyBtn').addEventListener('click', () => {
+    ribStepView.style.display = 'none';
+    trackingStepView.style.display = 'block';
+    document.getElementById('lookupErrorMsg').style.display = 'none';
+
+    const lastRef = localStorage.getItem('mangopay_last_ref') || '';
+    const input = document.getElementById('lookupRefInput');
+    input.value = lastRef;
+    if (lastRef) {
+      renderDossier(lastRef);
+    } else {
+      document.getElementById('trackingResultBox').style.display = 'none';
+    }
+    modal.classList.add('open');
+  });
+
+  document.getElementById('lookupRefBtn').addEventListener('click', () => {
+    renderDossier(document.getElementById('lookupRefInput').value);
+  });
+
+  document.getElementById('lookupRefInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      renderDossier(e.target.value);
+    }
+  });
+
+  function closeModal() {
+    modal.classList.remove('open');
+  }
+
+  document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  function copyText(elementId, btn) {
+    const text = document.getElementById(elementId).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btn.textContent;
+      btn.textContent = 'Copié !';
+      btn.style.background = '#bbf7d0';
+      setTimeout(() => {
+        btn.textContent = original;
+        btn.style.background = '';
+      }, 1500);
+    });
+  }
+
+  const proofFileInput = document.getElementById('proofFileInput');
+  const filePreviewName = document.getElementById('filePreviewName');
+
+  proofFileInput.addEventListener('change', () => {
+    if (proofFileInput.files.length > 0) {
+      filePreviewName.style.display = 'block';
+      filePreviewName.textContent = 'Fichier sélectionné : ' + proofFileInput.files[0].name;
+    }
+  });
+
+  // Envoi vers Forminit (sgjgpd7hcfr) + enregistrement du suivi local
+  const proofForm = document.getElementById('proofForm');
+  const submitProofBtn = document.getElementById('submitProofBtn');
+  const formErrorBanner = document.getElementById('formErrorBanner');
+
+  proofForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    formErrorBanner.style.display = 'none';
+
+    const endpoint = proofForm.getAttribute('action');
+    const originalBtnText = submitProofBtn.textContent;
+    submitProofBtn.disabled = true;
+    submitProofBtn.textContent = '⏳ Envoi du justificatif en cours...';
+
+    const formData = new FormData(proofForm);
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        body: formData
+      });
+
+      if (response.ok) {
+        const ref = document.getElementById('hiddenRef').value;
+        const email = document.getElementById('clientEmail').value;
+        const fileName = proofFileInput.files[0] ? proofFileInput.files[0].name : 'Justificatif';
+
+        saveDossier(ref, {
+          ref,
+          email,
+          object: objectInput.value,
+          amount: (amountInput.value.trim() || '0,00') + ' €',
+          fileName,
+          date: new Date().toLocaleString('fr-FR')
+        });
+        localStorage.setItem('mangopay_last_ref', ref);
+
+        document.getElementById('lookupRefInput').value = ref;
+        document.getElementById('headerStepLabel').textContent = 'Étape : Vérification du justificatif';
+
+        ribStepView.style.display = 'none';
+        trackingStepView.style.display = 'block';
+        renderDossier(ref);
+
+        proofForm.reset();
+        filePreviewName.style.display = 'none';
+      } else {
+        throw new Error("Réponse inattendue du serveur Forminit.");
+      }
+    } catch (error) {
+      formErrorBanner.textContent = "Erreur lors de l'envoi : " + error.message;
+      formErrorBanner.style.display = 'block';
+    } finally {
+      submitProofBtn.disabled = false;
+      submitProofBtn.textContent = originalBtnText;
+    }
+  });
+</script>
+
+</body>
+</html>
