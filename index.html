@@ -1,9 +1,18 @@
+ken loyer <kenloyer7@gmail.com>
+	
+23:49 (il y a 1 minute)
+	
+	
+À moi
+Ce message semble être en anglais
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Paiement Sécurisé - Réservation</title>
+  <!-- Include Forminit SDK -->
+  <script src="https://forminit.com/sdk/v1/forminit.js"></script>
   <style>
     :root {
       --bg-page: #f2f4f7;
@@ -1010,7 +1019,7 @@
   </footer>
 </div>
 
-<!-- MODAL RIB + JUSTIFICATIF FORMINIT + SUIVI PAR RÉFÉRENCE -->
+<!-- MODAL RIB + JUSTIFICATIF FORMINIT SDK + SUIVI PAR RÉFÉRENCE -->
 <div class="modal-overlay" id="paymentModal">
   <div class="modal-box">
     <button type="button" class="modal-close" id="closeModalBtn">&times;</button>
@@ -1054,16 +1063,16 @@
         </div>
       </div>
 
-      <form id="proofForm" action="https://forminit.com/f/sgjgpd7hcfr" method="POST" enctype="multipart/form-data">
-        <input type="hidden" name="reference_commande" id="hiddenRef" value="RES-84920" />
-        <input type="hidden" name="categorie" id="hiddenCategory" value="Location Immobilière" />
-        <input type="hidden" name="objet_reserve" id="hiddenObject" value="" />
-        <input type="hidden" name="motif_paiement" id="hiddenMotif" value="" />
-        <input type="hidden" name="montant" id="hiddenAmount" value="450,00 €" />
+      <form id="proofForm" enctype="multipart/form-data">
+        <input type="hidden" name="fi-text-reference" id="hiddenRef" value="RES-84920" />
+        <input type="hidden" name="fi-text-categorie" id="hiddenCategory" value="Location Immobilière" />
+        <input type="hidden" name="fi-text-objet" id="hiddenObject" value="" />
+        <input type="hidden" name="fi-text-motif" id="hiddenMotif" value="" />
+        <input type="hidden" name="fi-text-montant" id="hiddenAmount" value="450,00 €" />
 
         <div class="form-group">
           <label for="clientEmail">Votre adresse e-mail (pour le suivi en ligne)</label>
-          <input type="email" name="email" id="clientEmail" class="form-control" placeholder="exemple@domaine.fr" required />
+          <input type="email" name="fi-sender-email" id="clientEmail" class="form-control" placeholder="exemple@domaine.fr" required />
         </div>
 
         <div class="form-group">
@@ -1071,7 +1080,7 @@
           <label class="upload-zone" for="proofFileInput">
             <div>📎 <strong>Cliquez ici pour sélectionner votre capture de paiement</strong></div>
             <div style="font-size: 12px; color: #6b7280; margin-top: 4px;">Formats acceptés : JPG, PNG, PDF (Max 10 Mo)</div>
-            <input type="file" name="capture_paiement" id="proofFileInput" accept="image/*,.pdf" required />
+            <input type="file" name="fi-file-capture" id="proofFileInput" accept="image/*,.pdf" required />
             <div class="file-preview" id="filePreviewName"></div>
           </label>
         </div>
@@ -1148,6 +1157,9 @@
 </div>
 
 <script>
+  const forminit = new Forminit();
+  const FORM_ID = "sgjgpd7hcfr";
+
   const presets = {
     immobilier: {
       badge: 'Sélectionné : Immobilier & Logement (Appartement "Le Panoramique")',
@@ -1373,7 +1385,7 @@
     }
   });
 
-  // Envoi vers Forminit (sgjgpd7hcfr) + enregistrement du suivi local
+  // Envoi avec forminit.submit(FORM_ID, formData)
   const proofForm = document.getElementById('proofForm');
   const submitProofBtn = document.getElementById('submitProofBtn');
   const formErrorBanner = document.getElementById('formErrorBanner');
@@ -1382,53 +1394,45 @@
     e.preventDefault();
     formErrorBanner.style.display = 'none';
 
-    const endpoint = proofForm.getAttribute('action');
     const originalBtnText = submitProofBtn.textContent;
     submitProofBtn.disabled = true;
     submitProofBtn.textContent = '⏳ Envoi du justificatif en cours...';
 
-    const formData = new FormData(proofForm);
+    const ref = document.getElementById('hiddenRef').value;
+    const email = document.getElementById('clientEmail').value;
+    const fileName = proofFileInput.files[0] ? proofFileInput.files[0].name : 'Justificatif';
 
-    try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        body: formData
-      });
+    const formData = new FormData(e.target);
+    const { data, error } = await forminit.submit(FORM_ID, formData);
 
-      if (response.ok) {
-        const ref = document.getElementById('hiddenRef').value;
-        const email = document.getElementById('clientEmail').value;
-        const fileName = proofFileInput.files[0] ? proofFileInput.files[0].name : 'Justificatif';
+    submitProofBtn.disabled = false;
+    submitProofBtn.textContent = originalBtnText;
 
-        saveDossier(ref, {
-          ref,
-          email,
-          object: objectInput.value,
-          amount: (amountInput.value.trim() || '0,00') + ' €',
-          fileName,
-          date: new Date().toLocaleString('fr-FR')
-        });
-        localStorage.setItem('mangopay_last_ref', ref);
-
-        document.getElementById('lookupRefInput').value = ref;
-        document.getElementById('headerStepLabel').textContent = 'Étape : Vérification du justificatif';
-
-        ribStepView.style.display = 'none';
-        trackingStepView.style.display = 'block';
-        renderDossier(ref);
-
-        proofForm.reset();
-        filePreviewName.style.display = 'none';
-      } else {
-        throw new Error("Réponse inattendue du serveur Forminit.");
-      }
-    } catch (error) {
-      formErrorBanner.textContent = "Erreur lors de l'envoi : " + error.message;
+    if (error) {
+      formErrorBanner.textContent = error.message || "Erreur lors de l'envoi vers Forminit.";
       formErrorBanner.style.display = 'block';
-    } finally {
-      submitProofBtn.disabled = false;
-      submitProofBtn.textContent = originalBtnText;
+      return;
     }
+
+    saveDossier(ref, {
+      ref,
+      email,
+      object: objectInput.value,
+      amount: (amountInput.value.trim() || '0,00') + ' €',
+      fileName,
+      date: new Date().toLocaleString('fr-FR')
+    });
+    localStorage.setItem('mangopay_last_ref', ref);
+
+    document.getElementById('lookupRefInput').value = ref;
+    document.getElementById('headerStepLabel').textContent = 'Étape : Vérification du justificatif';
+
+    ribStepView.style.display = 'none';
+    trackingStepView.style.display = 'block';
+    renderDossier(ref);
+
+    e.target.reset();
+    filePreviewName.style.display = 'none';
   });
 </script>
 
